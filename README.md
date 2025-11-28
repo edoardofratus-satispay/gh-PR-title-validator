@@ -15,6 +15,51 @@ A simple GitHub Action that validates Pull Request titles against Conventional C
 
 Create `.github/workflows/pr-title-validator.yml`:
 
+```yaml
+name: PR Title Validator
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+jobs:
+  validate-pr-title:
+    runs-on: ubuntu-latest
+    name: Validate PR Title
+    permissions:
+      pull-requests: write
+      issues: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Validate PR title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          CONFIG_PATH: .pr-title-validator.json
+        run: |
+          python validate_pr_title.py
+
+      - name: Comment on PR (if validation fails)
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: '❌ PR title validation failed. Please update your PR title to follow Conventional Commits format.\n\nExpected: `<type>[optional scope]: <description>`\n\nExample: `feat: add user authentication`'
+            });
+```
+
 ### 2. Add configuration (optional)
 
 Create `.pr-title-validator.json` in your repository root:
