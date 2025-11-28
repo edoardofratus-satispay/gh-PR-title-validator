@@ -54,7 +54,6 @@ That's it! Simple and focused.
 
 ```
 ❌ Update README                    → Missing type
-❌ feat add feature                 → Missing colon
 ❌ fix:                             → Missing description
 ❌ feature: add something           → Invalid type
 ```
